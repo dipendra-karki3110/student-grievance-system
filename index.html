@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Student Grievance Redressal Portal</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:linear-gradient(135deg,#0a1a33,#102a54);
+  color:#fff;
+}
+
+/* TOP BAR */
+.topbar{
+  background:#0a1a33;
+  padding:20px 40px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.topbar h1{
+  font-size:22px;
+}
+
+.admin-btn{
+  color:#fff;
+  text-decoration:none;
+  padding:8px 18px;
+  border:2px solid #4da3ff;
+  border-radius:10px;
+  transition:.3s;
+}
+
+.admin-btn:hover{
+  background:#4da3ff;
+  color:#0a1a33;
+}
+
+/* NAV */
+nav{
+  background:#0a1a33;
+  padding:10px 40px;
+}
+
+nav a{
+  color:white;
+  margin-right:25px;
+  text-decoration:none;
+  font-weight:500;
+  position:relative;
+}
+
+nav a::after{
+  content:'';
+  position:absolute;
+  left:0;
+  bottom:-4px;
+  width:0%;
+  height:2px;
+  background:#4da3ff;
+  transition:.3s;
+}
+
+nav a:hover::after{
+  width:100%;
+}
+
+section{
+  padding:4rem 2rem;
+  max-width:1100px;
+  margin:auto;
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:1.5rem;
+  margin-top:2rem;
+}
+
+.card{
+  background:white;
+  color:#0a1a33;
+  padding:2rem;
+  border-radius:14px;
+  border-left:6px solid #0a1a33;
+  transition:.3s;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+}
+
+.container{
+  width:90%;
+  max-width:900px;
+  margin:30px auto;
+  background:white;
+  color:#0a1a33;
+  padding:30px;
+  border-radius:16px;
+  box-shadow:0 8px 25px rgba(0,0,0,.2);
+}
+
+label{
+  font-size:14px;
+  font-weight:500;
+}
+
+input,select,textarea{
+  width:100%;
+  padding:12px;
+  margin-top:6px;
+  margin-bottom:18px;
+  border-radius:10px;
+  border:1px solid #0a1a33;
+}
+
+button{
+  background:#0a1a33;
+  color:white;
+  padding:12px 24px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  transition:.3s;
+}
+
+button:hover{
+  background:#102a54;
+}
+
+footer{
+  text-align:center;
+  padding:18px;
+  margin-top:40px;
+  background:#0a1a33;
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOP BAR WITH ADMIN -->
+<div class="topbar">
+  <h1>Student Grievance Redressal Portal</h1>
+  <a href="admin.html" class="admin-btn">Admin Login</a>
+</div>
+
+<nav>
+  <a href="#submit">Submit</a>
+  <a href="track.html" target="_blank">Track</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<!-- TYPES -->
+<section>
+<h2><u>Types of Grievances</u></h2>
+<div class="cards">
+  <div class="card"><h3>Harassment</h3><p>Report harassment safely.</p></div>
+  <div class="card"><h3>Academic</h3><p>Exam & teaching issues.</p></div>
+  <div class="card"><h3>Facilities</h3><p>Campus infrastructure issues.</p></div>
+  <div class="card"><h3>Administrative</h3><p>Fees & documents problems.</p></div>
+</div>
+</section>
+
+<!-- SUBMIT -->
+<div class="container" id="submit">
+<h3>Submit Grievance</h3>
+
+<form onsubmit="submitGrievance(event)">
+<label>Full Name</label>
+<input id="name" required>
+
+<label>Email</label>
+<input id="email" type="email" required>
+
+<label>Department</label>
+<select id="dept">
+<option>IT</option>
+<option>Computer</option>
+<option>Mechanical</option>
+<option>Electrical</option>
+</select>
+
+<label>Category</label>
+<select id="cat">
+<option>Academic</option>
+<option>Exam</option>
+<option>Infrastructure</option>
+<option>Administration</option>
+<option>Other</option>
+</select>
+
+<label>Description</label>
+<textarea id="desc" rows="5" required></textarea>
+
+<button type="submit">Submit Complaint</button>
+<p id="submitMsg" style="font-weight:600;margin-top:10px;"></p>
+</form>
+</div>
+
+
+<!-- CONTACT -->
+<div class="container" id="contact">
+<h3>Contact Grievance Cell</h3>
+<p>Email: grievance@college.edu</p>
+<p>Phone: +91 9876543210</p>
+</div>
+
+<footer>
+© Student Grievance Redressal System
+</footer>
+
+<script>
+function getList(){
+  return JSON.parse(localStorage.getItem("complaints") || "[]");
+}
+
+function saveList(list){
+  localStorage.setItem("complaints", JSON.stringify(list));
+}
+
+function submitGrievance(e){
+  e.preventDefault();
+
+  let id = "GRV" + Date.now();
+
+  let obj = {
+    id:id,
+    name:name.value,
+    email:email.value,
+    dept:dept.value,
+    cat:cat.value,
+    desc:desc.value,
+    status:"Pending",
+    date:new Date().toLocaleString()
+  };
+
+  let list = getList();
+  list.push(obj);
+  saveList(list);
+
+  submitMsg.style.color="green";
+  submitMsg.innerHTML =
+    "Complaint Submitted Successfully ✅<br>Complaint ID: <b>"+id+"</b>";
+
+  trackInput.value=id;
+  name.value="";
+  email.value="";
+  desc.value="";
+}
+
+function checkStatus(){
+  let id = trackInput.value.trim();
+  let list = getList();
+  let o = list.find(x=>x.id===id);
+
+  if(!o){
+    result.innerHTML="Complaint ID not found ❌";
+    return;
+  }
+
+  result.innerHTML =
+    "Status: <b>"+o.status+"</b><br>Date: "+o.date;
+}
+</script>
+
+</body>
+</html>

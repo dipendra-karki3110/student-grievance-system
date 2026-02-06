@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel - Grievance System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  background:linear-gradient(135deg,#0a1a33,#102a54);
+  color:#fff;
+}
+
+/* LOGIN BOX */
+.login-box{
+  width:360px;
+  margin:120px auto;
+  background:#fff;
+  color:#0a1a33;
+  padding:30px;
+  border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+
+.login-box h2{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-bottom:18px;
+  border-radius:10px;
+  border:1px solid #0a1a33;
+}
+
+button{
+  width:100%;
+  background:#0a1a33;
+  color:white;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#102a54;
+}
+
+/* DASHBOARD */
+.dashboard{
+  display:none;
+  padding:30px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:white;
+  color:#0a1a33;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+th,td{
+  padding:12px;
+  border-bottom:1px solid #ddd;
+  text-align:left;
+}
+
+th{
+  background:#0a1a33;
+  color:white;
+}
+
+select{
+  padding:6px;
+  border-radius:6px;
+}
+
+.logout{
+  float:right;
+  color:#4da3ff;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ADMIN LOGIN -->
+<div class="login-box" id="loginBox">
+  <h2>Admin Login</h2>
+
+  <input type="email" id="adminEmail" placeholder="Admin Email">
+  <input type="password" id="adminPass" placeholder="Password">
+
+  <button onclick="adminLogin()">Login</button>
+  <p id="loginMsg" style="margin-top:10px;font-weight:600;"></p>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="dashboard" id="dashboard">
+  <h2>
+    Admin Dashboard
+    <span class="logout" onclick="logout()">Logout</span>
+  </h2>
+
+  <br>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Department</th>
+        <th>Category</th>
+        <th>Description</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<script>
+// ===== ADMIN SECURITY =====
+const ADMIN_EMAILS = [
+  "dipendrakarki3109@gmail.com",
+  "tejashalwar@gmail.com"
+];
+
+const ADMIN_PASS = "rsm123";
+
+// ===== LOGIN =====
+function adminLogin(){
+  let email = adminEmail.value.trim();
+  let pass = adminPass.value.trim();
+
+  if(ADMIN_EMAILS.includes(email) && pass === ADMIN_PASS){
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("dashboard").style.display="block";
+    loadComplaints();
+  }else{
+    document.getElementById("loginMsg").style.color="red";
+    document.getElementById("loginMsg").innerHTML="Invalid Admin Credentials ❌";
+  }
+}
+
+// ===== LOGOUT → HOME PAGE =====
+function logout(){
+  window.location.replace("index.html");
+}
+
+// ===== DATA HANDLING =====
+function getList(){
+  return JSON.parse(localStorage.getItem("complaints") || "[]");
+}
+
+function saveList(list){
+  localStorage.setItem("complaints", JSON.stringify(list));
+}
+
+function loadComplaints(){
+  let list = getList();
+  document.getElementById("tableBody").innerHTML="";
+
+  list.forEach((c,i)=>{
+    let row = `
+      <tr>
+        <td>${c.id}</td>
+        <td>${c.name}</td>
+        <td>${c.dept}</td>
+        <td>${c.cat}</td>
+        <td>${c.desc}</td>
+        <td>
+          <select onchange="updateStatus(${i},this.value)">
+            <option value="Pending" ${c.status==="Pending"?"selected":""}>Pending</option>
+            <option value="In Progress" ${c.status==="In Progress"?"selected":""}>In Progress</option>
+            <option value="Solved" ${c.status==="Solved"?"selected":""}>Solved</option>
+          </select>
+        </td>
+      </tr>
+    `;
+    document.getElementById("tableBody").innerHTML += row;
+  });
+}
+
+function updateStatus(index,value){
+  let list = getList();
+  list[index].status = value;
+  saveList(list);
+}
+</script>
+
+</body>
+</html>
